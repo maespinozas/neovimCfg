@@ -8,6 +8,11 @@ return
 	  theme = "auto",
 	  icons_enabled = true,
 	},
+	sections = {
+	  lualine_c = {
+	    {"filename", path =1 },
+	  },
+	},
       })
     end,
 }
