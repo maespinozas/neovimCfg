@@ -34,6 +34,10 @@ return {
           resize_window = false, -- Prevent resizing window when opening files
           window_picker = { enable = false },
         },
+	change_dir = {
+	  enable = true,
+	  global = true,
+	},
       },
     }
   end,
