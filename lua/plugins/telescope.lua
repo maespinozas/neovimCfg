@@ -13,13 +13,14 @@ return {
 
       local builtin = require('telescope.builtin')
       local live_grep_args_shortcuts = require("telescope-live-grep-args.shortcuts")
+      
+
       vim.keymap.set('n', '<leader>ff', builtin.find_files, { desc = 'Telescope find files' })
       vim.keymap.set('n', '<leader>fg', builtin.live_grep, { desc = 'Telescope live grep' })
       vim.keymap.set('n', '<leader>fb', builtin.buffers, { desc = 'Telescope buffers' })
       vim.keymap.set('n', '<leader>fh', builtin.help_tags, { desc = 'Telescope help tags' })
       vim.keymap.set('n', '<leader>gw', builtin.grep_string, { desc = 'Grep word under cursor' })
       vim.keymap.set("n", "<leader>fw", live_grep_args_shortcuts.grep_word_under_cursor, { desc = 'Grep word under cursor with args'})
-
       vim.keymap.set("n", "<leader>fg", ":lua require('telescope').extensions.live_grep_args.live_grep_args()<CR>")
       -- For C files with no ignore
       vim.keymap.set("n", "<leader>fwc", function()
@@ -59,6 +60,64 @@ return {
 	      prompt_title = 'Live Grep (C files, no ignore)',
 	  })
       end, { desc = 'Telescope live grep C files (no ignore)' })
+
+
+	local sorters = require("telescope.sorters")
+
+	local function regex_sorter()
+	  local compiled = nil
+
+	  return sorters.Sorter:new({
+	    start = function(_, prompt)
+	      if not prompt or prompt == "" then
+		compiled = nil
+		return
+	      end
+	      -- \v enables "very magic" regex syntax (^, $, ., +, ?, (), |)
+	      -- Use "\\v\\c" .. prompt for case-insensitive matching
+	      local ok, re = pcall(vim.regex, "\\v" .. prompt)
+	      compiled = ok and re or nil
+	    end,
+
+	    scoring_function = function(_, prompt, line)
+	      if not prompt or prompt == "" then
+		return 1
+	      end
+	      if not compiled then
+		return -1
+	      end
+	      if compiled:match_str(line) then
+		return #line -- shorter paths rank higher
+	      end
+	      return -1
+	    end,
+
+	    highlighter = function(_, _, display)
+	      if not compiled then
+		return {}
+	      end
+	      local s, e = compiled:match_str(display)
+	      if s and e and e > s then
+		return { { start = s + 1, finish = e } }
+	      end
+	      return {}
+	    end,
+	  })
+	end
+
+	vim.keymap.set("n", "<leader>fr", function()
+	  builtin.find_files({
+	    prompt_title = "Find Files (Regex)",
+	    find_command = {
+	      "rg",
+	      "--files",
+	      "--hidden",
+	      "--no-ignore",
+	      "--no-ignore-vcs",
+	    },
+	    sorter = regex_sorter(),
+	  })
+	end, { desc = "Find All Files (Regex)" })
 
       local telescope = require("telescope")
 
