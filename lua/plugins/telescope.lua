@@ -13,6 +13,7 @@ return {
 
       local builtin = require('telescope.builtin')
       local live_grep_args_shortcuts = require("telescope-live-grep-args.shortcuts")
+      local actions_layout = require("telescope.actions.layout")
       
 
       vim.keymap.set('n', '<leader>ff', builtin.find_files, { desc = 'Telescope find files' })
@@ -123,7 +124,23 @@ return {
 
 	    -- first setup telescope
 	    telescope.setup({
-		-- your config
+		defaults = {
+		  cycle_layout_list = {
+		    {
+		      layout_strategy = "horizontal",
+		      layout_config = { width = 0.9, height = 0.9 },
+		    },
+		    {
+		      layout_strategy = "vertical",
+		      layout_config = { width = 0.9, height = 0.9, preview_height = 0.5 },
+		    },
+		  },
+		  -- to Alt l to switch telescope layout
+		  mappings = {
+		    i = { ["<M-l>"] = actions_layout.cycle_layout_next },
+		    n = { ["<M-l>"] = actions_layout.cycle_layout_next },
+		  },
+		},
 	    })
 
       -- load live grep extension
